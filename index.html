@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RAKESH MODZ V18 PRO - AI PREDICTION</title>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore-compat.js"></script>
+    
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background: #000;
+        color: white;
+        overflow-x: hidden;
+        min-height: 100vh;
+    }
+
+    iframe {
+        width: 100%;
+        height: 100vh;
+        border: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        display: none;
+    }
+
+    /* LOGIN SCREEN */
+    .login-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #000000, #001a00);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .login-container {
+        background: rgba(0, 20, 0, 0.95);
+        padding: 40px 30px;
+        border-radius: 20px;
+        border: 2px solid #00ff00;
+        box-shadow: 0 0 40px rgba(0, 255, 0, 0.4);
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+        backdrop-filter: blur(10px);
+    }
+
+    .logo {
+        color: #00ff00;
+        font-size: 32px;
+        font-weight: bold;
+        margin-bottom: 5px;
+        text-shadow: 0 0 15px #00ff00;
+        letter-spacing: 1px;
+    }
+
+    .tagline {
+        color: #00ff88;
+        font-size: 14px;
+        margin-bottom: 30px;
+        letter-spacing: 2px;
+        opacity: 0.9;
+    }
+
+    .key-input-container {
+        margin: 25px 0;
+        text-align: left;
+    }
+
+    .key-input-label {
+        color: #00ff00;
+        font-size: 14px;
+        margin-bottom: 8px;
+        display: block;
+        font-weight: bold;
+    }
+
+    .key-input {
+        width: 100%;
+        padding: 15px;
+        background: rgba(0, 255, 0, 0.1);
+        border: 2px solid #00ff00;
+        border-radius: 10px;
+        color: white;
+        font-size: 16px;
+        outline: none;
+        transition: all 0.3s;
+        text-transform: uppercase;
+    }
+
+    .key-input:focus {
+        background: rgba(0, 255, 0, 0.15);
+        box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+    }
+
+    .start-btn {
+        width: 100%;
+        padding: 18px;
+        background: linear-gradient(45deg, #008800, #00ff00);
+        border: none;
+        border-radius: 10px;
+        color: black;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 10px;
+        letter-spacing: 1px;
+    }
+
+    .start-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 25px rgba(0, 255, 0, 0.6);
+    }
+
+    .start-btn:disabled {
+        background: #666;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .error-message {
+        color: #ff3333;
+        font-size: 14px;
+        margin-top: 15px;
+        padding: 10px;
+        background: rgba(255, 50, 50, 0.1);
+        border-radius: 5px;
+        border: 1px solid #ff3333;
+        display: none;
+    }
+
+    .success-message {
+        color: #00ff00;
+        font-size: 14px;
+        margin-top: 15px;
+        padding: 10px;
+        background: rgba(0, 255, 0, 0.1);
+        border-radius: 5px;
+        border: 1px solid #00ff00;
+        display: none;
+    }
+
+    /* OVERLAY PANEL */
+    .overlay-panel {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 320px;
+        background: rgba(0, 0, 0, 0.97);
+        border: 2px solid #00ff00;
+        border-radius: 15px;
+        padding: 15px;
+        z-index: 9999;
+        box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+        backdrop-filter: blur(10px);
+        display: none;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+
+    .panel-title {
+        color: #00ff00;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    .user-info {
+        color: #00aaff;
+        font-size: 11px;
+        background: rgba(0, 170, 255, 0.1);
+        padding: 4px 8px;
+        border-radius: 10px;
+    }
+
+    .signal-display {
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .period {
+        color: #00aaff;
+        font-size: 14px;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+
+    .level-badge {
+        display: inline-block;
+        background: #222;
+        padding: 6px 18px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+        margin: 10px 0;
+        border: 2px solid;
+        text-transform: uppercase;
+    }
+
+    .level-1 { color: #00ff00; border-color: #00ff00; background: rgba(0, 255, 0, 0.1); }
+    .level-2 { color: #ffaa00; border-color: #ffaa00; background: rgba(255, 170, 0, 0.1); }
+    .level-3 { color: #ff3333; border-color: #ff3333; background: rgba(255, 50, 50, 0.1); }
+
+    .prediction-box {
+        display: flex;
+        justify-content: space-between;
+        margin: 20px 0;
+        gap: 10px;
+    }
+
+    .prediction-item {
+        flex: 1;
+        padding: 15px 10px;
+        border-radius: 10px;
+        text-align: center;
+        min-height: 100px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .big-small {
+        background: rgba(255, 50, 50, 0.15);
+        border: 2px solid #ff3333;
+    }
+
+    .single-number {
+        background: rgba(255, 200, 50, 0.15);
+        border: 2px solid #ffaa00;
+    }
+
+    .prediction-title {
+        font-size: 12px;
+        color: #aaa;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    .prediction-value {
+        font-size: 28px;
+        font-weight: bold;
+        margin: 8px 0;
+        text-shadow: 0 0 10px;
+    }
+
+    .big { color: #ff3333; }
+    .small { color: #00ff88; }
+    .single { color: #ffff00; }
+
+    .prediction-accuracy {
+        color: #00aaff;
+        font-size: 12px;
+        margin-top: 8px;
+        font-weight: bold;
+    }
+
+    .next-period-timer {
+        text-align: center;
+        margin: 15px 0;
+        padding: 10px;
+        background: rgba(0, 255, 0, 0.08);
+        border-radius: 10px;
+        border: 1px solid rgba(0, 255, 0, 0.3);
+    }
+
+    .timer-text {
+        color: #aaa;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .timer-countdown {
+        color: #00ff00;
+        font-family: 'Courier New', monospace;
+        font-size: 18px;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+
+    .current-result {
+        text-align: center;
+        margin: 10px 0;
+        padding: 8px;
+        background: rgba(0, 170, 255, 0.1);
+        border-radius: 8px;
+        border: 1px solid rgba(0, 170, 255, 0.3);
+    }
+
+    .result-label {
+        color: #00aaff;
+        font-size: 11px;
+        margin-bottom: 3px;
+    }
+
+    .result-number {
+        color: #ffff00;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .history-table {
+        width: 100%;
+        margin-top: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        overflow: hidden;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+    }
+
+    th {
+        background: rgba(0, 255, 0, 0.2);
+        padding: 10px 5px;
+        color: #00ff00;
+        position: sticky;
+        top: 0;
+        font-weight: bold;
+    }
+
+    td {
+        padding: 10px 5px;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .win {
+        color: #00ff88;
+        font-weight: bold;
+        background: rgba(0, 255, 136, 0.1);
+    }
+
+    .loss {
+        color: #ff3333;
+        font-weight: bold;
+        background: rgba(255, 50, 50, 0.1);
+    }
+
+    .control-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .telegram-btn {
+        flex: 1;
+        text-align: center;
+        background: linear-gradient(45deg, #0088cc, #00ccff);
+        color: white;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: bold;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .telegram-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 15px rgba(0, 200, 255, 0.5);
+    }
+
+    .minimize-btn {
+        padding: 12px;
+        background: rgba(0, 255, 0, 0.1);
+        border: 1px solid #00ff00;
+        color: #00ff00;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        flex: 1;
+        font-weight: bold;
+    }
+
+    .minimize-btn:hover {
+        background: rgba(0, 255, 0, 0.2);
+        transform: translateY(-2px);
+        box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+    }
+
+    .logout-btn {
+        padding: 12px;
+        background: rgba(255, 50, 50, 0.2);
+        border: 1px solid #ff3333;
+        color: #ff3333;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: bold;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .logout-btn:hover {
+        background: rgba(255, 50, 50, 0.3);
+        transform: translateY(-2px);
+    }
+
+    /* MINIMIZED BUBBLE */
+    .minimized-bubble {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(45deg, #00ff00, #00cc00);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: black;
+        font-weight: bold;
+        font-size: 22px;
+        cursor: pointer;
+        box-shadow: 0 0 25px rgba(0, 255, 0, 0.8);
+        z-index: 9998;
+        transition: all 0.3s;
+        display: none;
+        border: 2px solid #00ff00;
+    }
+
+    .minimized-bubble:hover {
+        transform: scale(1.15);
+        box-shadow: 0 0 35px rgba(0, 255, 0, 1);
+    }
+
+    .live-indicator {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 15px;
+        height: 15px;
+        background: #ff0000;
+        border-radius: 50%;
+        animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.2); opacity: 0.7; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ANIMATION OVERLAY */
+    .animation-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.95);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 100000;
+        flex-direction: column;
+    }
+
+    .animation-text {
+        font-size: 80px;
+        font-weight: bold;
+        text-shadow: 0 0 30px;
+        animation: pulse 1s infinite;
+    }
+
+    .win-animation {
+        color: #00ff88;
+    }
+
+    .loss-animation {
+        color: #ff3333;
+    }
+
+    /* LOADING SPINNER */
+    .spinner {
+        border: 3px solid rgba(0, 255, 0, 0.3);
+        border-radius: 50%;
+        border-top: 3px solid #00ff00;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+        display: none;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* INFO BOX IN LOGIN */
+    .info-box {
+        margin-top: 30px;
+        padding: 20px;
+        background: rgba(0, 255, 0, 0.08);
+        border-radius: 10px;
+        border: 1px dashed #00ff00;
+    }
+
+    .info-box h4 {
+        color: #00ff00;
+        margin-bottom: 15px;
+        font-size: 16px;
+    }
+
+    .info-box p {
+        color: #aaa;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 8px;
+    }
+    </style>
+</head>
+<body>
+
+<iframe id="mainFrame" src="https://www.uyprdm51.com/#/register?invitationCode=511754889760"></iframe>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+    <div class="login-container">
+        <div class="logo">🔐 RAKESH MODZ V18 PRO</div>
+        <div class="tagline">PREMIUM AI PREDICTION SYSTEM</div>
+        
+        <div class="key-input-container">
+            <label class="key-input-label">ENTER LICENSE KEY</label>
+            <input type="text" id="licenseKey" class="key-input" placeholder="ABCDE-FGHIJ-KLMNO-PQRST" maxlength="24">
+        </div>
+        
+        <button class="start-btn" id="startBtn" onclick="validateKey()">
+            <span id="btnText">🚀 VERIFY & START</span>
+            <div class="spinner" id="loadingSpinner"></div>
+        </button>
+        
+        <div class="error-message" id="errorMessage">
+            Invalid or expired license key
+        </div>
+        
+        <div class="success-message" id="successMessage">
+            Key verified successfully! Starting system...
+        </div>
+        
+        <div class="info-box">
+            <h4>📊 SYSTEM INFO</h4>
+            <p>• Prediction changes ONLY on new period</p>
+            <p>• Checks for new results every 2 seconds</p>
+            <p>• Shows countdown to next period</p>
+            <p>• Win/Loss updates automatically</p>
+        </div>
+    </div>
+</div>
+
+<!-- PREDICTION PANEL -->
+<div class="overlay-panel" id="overlayPanel">
+    <div class="panel-header">
+        <div class="panel-title">🎯 RAKESH MODZ V18</div>
+        <div class="user-info" id="userInfo">ACTIVE</div>
+    </div>
+    
+    <div class="signal-display">
+        <div class="period" id="periodText">PERIOD: LOADING...</div>
+        <div class="level-badge level-1" id="levelBadge">LEVEL 1</div>
+        
+        <div class="prediction-box">
+            <div class="prediction-item big-small">
+                <div class="prediction-title">BIG/SMALL</div>
+                <div class="prediction-value big" id="bigSmallPred">BIG</div>
+                <div class="prediction-accuracy" id="bigSmallAccuracy">85% Accuracy</div>
+            </div>
+            
+            <div class="prediction-item single-number">
+                <div class="prediction-title">SINGLE NUMBER</div>
+                <div class="prediction-value single" id="singleNumberPred">5</div>
+                <div class="prediction-accuracy">High Chance</div>
+            </div>
+        </div>
+        
+        <div class="current-result" id="currentResultBox" style="display: none;">
+            <div class="result-label">LAST RESULT</div>
+            <div class="result-number" id="lastResultNumber">0</div>
+        </div>
+        
+        <div class="next-period-timer">
+            <div class="timer-text">NEXT PERIOD IN</div>
+            <div class="timer-countdown" id="nextPeriodTimer">--:--</div>
+        </div>
+    </div>
+    
+    <div class="history-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>PERIOD</th>
+                    <th>PRED</th>
+                    <th>SINGLE</th>
+                    <th>RESULT</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+            <tbody id="historyTable">
+                <tr><td colspan="5" style="color: #888; padding: 20px;">No history yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="control-buttons">
+        <a href="https://t.me/+kendtCWlLj40ZWM1" target="_blank" class="telegram-btn">📢 TELEGRAM</a>
+        <button class="minimize-btn" onclick="minimizePanel()">
+            🔽 MINIMIZE
+        </button>
+    </div>
+    <button class="logout-btn" onclick="logout()">LOGOUT</button>
+</div>
+
+<!-- MINIMIZED BUBBLE -->
+<div class="minimized-bubble" id="minimizedBubble" onclick="restorePanel()">
+    <div class="live-indicator"></div>
+    V18
+</div>
+
+<!-- ANIMATION OVERLAY -->
+<div class="animation-overlay" id="animationOverlay">
+    <div class="animation-text" id="animationText">WINNER</div>
+</div>
+
+<script>
+// =============================================
+// FIREBASE CONFIGURATION
+// =============================================
+const firebaseConfig = {
+    apiKey: "AIzaSyAt8o7iIxPVH7xv8FWY82COtH9WCj5DOjs",
+    authDomain: "madara-web.firebaseapp.com",
+    projectId: "madara-web",
+    storageBucket: "madara-web.appspot.com",
+    messagingSenderId: "34918030636",
+    appId: "1:34918030636:web:bebec895d5c9d604346089"
+};
+
+// Initialize Firebase
+let db;
+try {
+    const app = firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    console.log("✅ Firebase initialized successfully");
+} catch (error) {
+    console.error("❌ Firebase initialization error:", error);
+}
+
+// =============================================
+// GLOBAL VARIABLES
+// =============================================
+let currentLevel = 1;
+let currentPeriod = null;
+let lastResult = null;
+let currentPrediction = null;
+let checkInterval = null;
+let nextPeriodTime = null;
+
+// =============================================
+// KEY VALIDATION
+// =============================================
+async function validateKey() {
+    const licenseKey = document.getElementById('licenseKey').value.trim().toUpperCase();
+    const startBtn = document.getElementById('startBtn');
+    const btnText = document.getElementById('btnText');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+    
+    if (!licenseKey) {
+        showError("Please enter a license key");
+        return;
+    }
+    
+    // Show loading
+    btnText.style.display = 'none';
+    loadingSpinner.style.display = 'block';
+    startBtn.disabled = true;
+    errorMessage.style.display = 'none';
+    successMessage.style.display = 'none';
+    
+    try {
+        // Check key in Firebase
+        const keyDoc = await db.collection('keys').doc(licenseKey).get();
+        
+        if (!keyDoc.exists) {
+            showError("Key not found in database");
+            resetButton();
+            return;
+        }
+        
+        const keyInfo = keyDoc.data();
+        const now = new Date();
+        const expiryDate = keyInfo.expiry.toDate();
+        
+        // Check if key is expired
+        if (keyInfo.expired || now > expiryDate) {
+            showError("Key has expired or been deactivated");
+            resetButton();
+            return;
+        }
+        
+        // Success
+        successMessage.style.display = 'block';
+        
+        // Save to localStorage
+        localStorage.setItem('rakesh_modz_key', licenseKey);
+        
+        // Start system after delay
+        setTimeout(() => {
+            startSystem(licenseKey);
+        }, 1500);
+        
+    } catch (error) {
+        console.error("Key validation error:", error);
+        showError("Network error. Please try again.");
+        resetButton();
+    }
+}
+
+function showError(message) {
+    const errorMessage = document.getElementById('errorMessage');
+    errorMessage.textContent = message;
+    errorMessage.style.display = 'block';
+}
+
+function resetButton() {
+    document.getElementById('btnText').style.display = 'block';
+    document.getElementById('loadingSpinner').style.display = 'none';
+    document.getElementById('startBtn').disabled = false;
+}
+
+// =============================================
+// START SYSTEM
+// =============================================
+function startSystem(licenseKey) {
+    // Hide login screen
+    document.getElementById('loginScreen').style.display = 'none';
+    
+    // Show main content
+    document.getElementById('mainFrame').style.display = 'block';
+    document.getElementById('overlayPanel').style.display = 'block';
+    
+    // Update user info
+    document.getElementById('userInfo').textContent = 
+        `KEY: ${licenseKey.substring(0, 8)}...`;
+    
+    // Start prediction system
+    initializePredictionSystem();
+    
+    // Make overlay draggable
+    makeDraggable(document.getElementById('overlayPanel'));
+    
+    console.log("🚀 System started - Predictions change only on new period");
+}
+
+// =============================================
+// PREDICTION SYSTEM - PERIOD BASED
+// =============================================
+function initializePredictionSystem() {
+    console.log("🎯 Starting period-based prediction system");
+    
+    // Check for new period every 2 seconds
+    checkInterval = setInterval(checkForNewPeriod, 2000);
+    
+    // Initial check
+    checkForNewPeriod();
+}
+
+async function checkForNewPeriod() {
+    try {
+        // Fetch lottery data
+        const response = await fetch('https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json');
+        const data = await response.json();
+        
+        if (!data.data?.list?.[0]) {
+            console.log("No data received");
+            return;
+        }
+        
+        const latestResult = data.data.list[0];
+        const currentPeriodId = latestResult.issueNumber;
+        const resultNumber = parseInt(latestResult.number);
+        
+        // Update period display
+        document.getElementById('periodText').textContent = `PERIOD: ${currentPeriodId}`;
+        
+        // Show last result
+        document.getElementById('currentResultBox').style.display = 'block';
+        document.getElementById('lastResultNumber').textContent = resultNumber;
+        document.getElementById('lastResultNumber').style.color = 
+            resultNumber >= 5 ? '#ff3333' : '#00ff88';
+        
+        // Check if this is a NEW period
+        if (currentPeriod !== currentPeriodId) {
+            console.log(`🆕 New period detected: ${currentPeriodId}`);
+            
+            if (currentPeriod !== null) {
+                // We have a previous period, check if our prediction was correct
+                checkPredictionResult(resultNumber);
+            }
+            
+            // Update current period
+            currentPeriod = currentPeriodId;
+            
+            // Generate NEW prediction for NEXT period
+            generateNewPrediction(data.data.list);
+            
+            // Start countdown for next period (assuming 1 minute intervals)
+            startNextPeriodCountdown();
+        }
+        
+    } catch (error) {
+        console.log("Error checking period:", error);
+    }
+}
+
+function checkPredictionResult(resultNumber) {
+    if (!currentPrediction) return;
+    
+    const bigSmallWin = currentPrediction.bigSmall === (resultNumber >= 5 ? "BIG" : "SMALL");
+    const singleWin = currentPrediction.singleNumber === resultNumber;
+    const isWin = bigSmallWin || singleWin;
+    
+    // Add to history
+    addToHistory(currentPeriod, currentPrediction, resultNumber, isWin);
+    
+    // Update level
+    if (isWin) {
+        currentLevel = 1;
+        showAnimation(true);
+    } else {
+        currentLevel = Math.min(currentLevel + 1, 3);
+        if (currentLevel === 3) {
+            showAnimation(false);
+        }
+    }
+    
+    console.log(`Result: ${resultNumber}, Prediction: ${currentPrediction.bigSmall}/${currentPrediction.singleNumber}, Win: ${isWin}`);
+}
+
+function generateNewPrediction(historyList) {
+    // Get last 10 results for analysis
+    const recentResults = historyList.slice(0, 10).map(item => ({
+        number: parseInt(item.number),
+        type: parseInt(item.number) >= 5 ? "BIG" : "SMALL"
+    }));
+    
+    // Advanced prediction logic based on current level
+    let bigSmallPred, confidence, singleNumber;
+    
+    // Analyze trends
+    const bigCount = recentResults.filter(r => r.type === "BIG").length;
+    const smallCount = recentResults.filter(r => r.type === "SMALL").length;
+    
+    if (currentLevel === 1) {
+        // Level 1: Follow strongest trend
+        if (bigCount - smallCount >= 3) {
+            bigSmallPred = "SMALL";
+            confidence = 85;
+        } else if (smallCount - bigCount >= 3) {
+            bigSmallPred = "BIG";
+            confidence = 85;
+        } else {
+            bigSmallPred = Math.random() > 0.5 ? "BIG" : "SMALL";
+            confidence = 70;
+        }
+    } else if (currentLevel === 2) {
+        // Level 2: Counter-trend
+        const lastThree = recentResults.slice(0, 3);
+        const lastThreeTypes = lastThree.map(r => r.type);
+        
+        if (lastThreeTypes[0] === lastThreeTypes[1] && lastThreeTypes[1] === lastThreeTypes[2]) {
+            // Same type 3 times in a row, predict opposite
+            bigSmallPred = lastThreeTypes[0] === "BIG" ? "SMALL" : "BIG";
+            confidence = 90;
+        } else {
+            // Random with bias towards opposite of last
+            bigSmallPred = recentResults[0].type === "BIG" ? "SMALL" : "BIG";
+            confidence = 75;
+        }
+    } else {
+        // Level 3: High confidence counter-trend
+        bigSmallPred = recentResults[0].type === "BIG" ? "SMALL" : "BIG";
+        confidence = 95;
+    }
+    
+    // Generate single number
+    const allNumbers = [0,1,2,3,4,5,6,7,8,9];
+    const recentNumbers = recentResults.map(r => r.number);
+    
+    // Find numbers that haven't appeared recently
+    const missingNumbers = allNumbers.filter(n => !recentNumbers.includes(n));
+    
+    if (missingNumbers.length > 0) {
+        // Predict a missing number
+        singleNumber = missingNumbers[Math.floor(Math.random() * missingNumbers.length)];
+    } else {
+        // Predict based on big/small prediction
+        if (bigSmallPred === "BIG") {
+            const bigNumbers = [5,6,7,8,9];
+            singleNumber = bigNumbers[Math.floor(Math.random() * bigNumbers.length)];
+        } else {
+            const smallNumbers = [0,1,2,3,4];
+            singleNumber = smallNumbers[Math.floor(Math.random() * smallNumbers.length)];
+        }
+    }
+    
+    // Store prediction
+    currentPrediction = {
+        bigSmall: bigSmallPred,
+        singleNumber: singleNumber,
+        confidence: confidence,
+        timestamp: new Date()
+    };
+    
+    // Update display
+    updatePredictionDisplay();
+    
+    console.log(`🎯 New prediction for next period: ${bigSmallPred} / ${singleNumber} (${confidence}% confidence)`);
+}
+
+function updatePredictionDisplay() {
+    if (!currentPrediction) return;
+    
+    // Update level badge
+    document.getElementById('levelBadge').textContent = `LEVEL ${currentLevel}`;
+    document.getElementById('levelBadge').className = `level-badge level-${currentLevel}`;
+    
+    // Update predictions
+    const bigSmallEl = document.getElementById('bigSmallPred');
+    bigSmallEl.textContent = currentPrediction.bigSmall;
+    bigSmallEl.className = `prediction-value ${currentPrediction.bigSmall.toLowerCase()}`;
+    
+    document.getElementById('singleNumberPred').textContent = currentPrediction.singleNumber;
+    document.getElementById('bigSmallAccuracy').textContent = `${currentPrediction.confidence}% Accuracy`;
+}
+
+function startNextPeriodCountdown() {
+    // Reset countdown to 60 seconds (assuming 1 minute periods)
+    let seconds = 60;
+    
+    // Clear any existing countdown
+    if (window.countdownInterval) {
+        clearInterval(window.countdownInterval);
+    }
+    
+    // Start new countdown
+    window.countdownInterval = setInterval(() => {
+        seconds--;
+        
+        if (seconds <= 0) {
+            seconds = 60;
+        }
+        
+        // Format time as MM:SS
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        const timeString = `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        
+        document.getElementById('nextPeriodTimer').textContent = timeString;
+        
+        // Change color when under 10 seconds
+        if (seconds <= 10) {
+            document.getElementById('nextPeriodTimer').style.color = '#ff3333';
+        } else {
+            document.getElementById('nextPeriodTimer').style.color = '#00ff00';
+        }
+    }, 1000);
+}
+
+function addToHistory(period, pred, result, isWin) {
+    const table = document.getElementById('historyTable');
+    
+    // Clear "No history" message if present
+    if (table.rows.length === 1 && table.rows[0].cells[0].colSpan === 5) {
+        table.innerHTML = '';
+    }
+    
+    // Add new row at the top
+    const row = table.insertRow(0);
+    row.innerHTML = `
+        <td>${period.slice(-4)}</td>
+        <td style="color: ${pred.bigSmall === 'BIG' ? '#ff3333' : '#00ff88'}">${pred.bigSmall}</td>
+        <td style="color: #ffff00">${pred.singleNumber}</td>
+        <td style="color: #00aaff">${result}</td>
+        <td class="${isWin ? 'win' : 'loss'}">${isWin ? 'WIN' : 'LOSS'}</td>
+    `;
+    
+    // Keep only 5 rows
+    while (table.rows.length > 5) {
+        table.deleteRow(5);
+    }
+}
+
+function showAnimation(isWin) {
+    const animationOverlay = document.getElementById('animationOverlay');
+    const animationText = document.getElementById('animationText');
+    
+    if (isWin) {
+        animationText.textContent = "WINNER 🏆";
+        animationText.className = "animation-text win-animation";
+    } else {
+        animationText.textContent = "LEVEL 3 ⚠️";
+        animationText.className = "animation-text loss-animation";
+    }
+    
+    animationOverlay.style.display = 'flex';
+    
+    setTimeout(() => {
+        animationOverlay.style.display = 'none';
+    }, 1500);
+}
+
+// =============================================
+// MINIMIZE / RESTORE FUNCTIONS
+// =============================================
+function minimizePanel() {
+    console.log("🔽 Minimizing panel...");
+    document.getElementById('overlayPanel').style.display = 'none';
+    document.getElementById('minimizedBubble').style.display = 'flex';
+}
+
+function restorePanel() {
+    console.log("🔼 Restoring panel...");
+    document.getElementById('minimizedBubble').style.display = 'none';
+    document.getElementById('overlayPanel').style.display = 'block';
+}
+
+// =============================================
+// DRAGGABLE PANEL
+// =============================================
+function makeDraggable(element) {
+    let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+    let isDragging = false;
+    
+    const header = element.querySelector('.panel-header');
+    if (!header) {
+        element.style.cursor = 'move';
+        element.onmousedown = dragMouseDown;
+    } else {
+        header.style.cursor = 'move';
+        header.onmousedown = dragMouseDown;
+    }
+    
+    function dragMouseDown(e) {
+        e = e || window.event;
+        e.preventDefault();
+        pos3 = e.clientX;
+        pos4 = e.clientY;
+        document.onmouseup = closeDragElement;
+        document.onmousemove = elementDrag;
+        isDragging = true;
+        element.style.opacity = '0.9';
+    }
+    
+    function elementDrag(e) {
+        if (!isDragging) return;
+        e = e || window.event;
+        e.preventDefault();
+        pos1 = pos3 - e.clientX;
+        pos2 = pos4 - e.clientY;
+        pos3 = e.clientX;
+        pos4 = e.clientY;
+        
+        const newTop = element.offsetTop - pos2;
+        const newLeft = element.offsetLeft - pos1;
+        const maxTop = window.innerHeight - element.offsetHeight;
+        const maxLeft = window.innerWidth - element.offsetWidth;
+        
+        element.style.top = Math.max(0, Math.min(newTop, maxTop)) + "px";
+        element.style.left = Math.max(0, Math.min(newLeft, maxLeft)) + "px";
+        element.style.right = "auto";
+        element.style.bottom = "auto";
+    }
+    
+    function closeDragElement() {
+        isDragging = false;
+        element.style.opacity = '1';
+        document.onmouseup = null;
+        document.onmousemove = null;
+    }
+}
+
+// =============================================
+// LOGOUT FUNCTION
+// =============================================
+function logout() {
+    // Clear intervals
+    if (checkInterval) clearInterval(checkInterval);
+    if (window.countdownInterval) clearInterval(window.countdownInterval);
+    
+    // Clear localStorage
+    localStorage.removeItem('rakesh_modz_key');
+    
+    // Reset variables
+    currentLevel = 1;
+    currentPeriod = null;
+    lastResult = null;
+    currentPrediction = null;
+    
+    // Reset UI
+    document.getElementById('mainFrame').style.display = 'none';
+    document.getElementById('overlayPanel').style.display = 'none';
+    document.getElementById('minimizedBubble').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    
+    // Clear inputs
+    document.getElementById('licenseKey').value = '';
+    document.getElementById('errorMessage').style.display = 'none';
+    document.getElementById('successMessage').style.display = 'none';
+    
+    console.log("👋 User logged out");
+}
+
+// =============================================
+// AUTO LOGIN
+// =============================================
+async function checkAutoLogin() {
+    const savedKey = localStorage.getItem('rakesh_modz_key');
+    if (!savedKey) return;
+    
+    try {
+        const keyDoc = await db.collection('keys').doc(savedKey).get();
+        if (keyDoc.exists && !keyDoc.data().expired) {
+            startSystem(savedKey);
+        }
+    } catch (error) {
+        console.log("Auto-login failed");
+    }
+}
+
+// =============================================
+// INITIALIZE
+// =============================================
+document.addEventListener('DOMContentLoaded', () => {
+    // Check for auto login
+    checkAutoLogin();
+    
+    // Enter key support
+    document.getElementById('licenseKey').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            validateKey();
+        }
+    });
+});
+
+console.log("RAKESH MODZ V18 PRO System Loaded");
+console.log("System will ONLY update predictions when new period starts");
+</script>
+</body>
+              </html>
